@@ -134,7 +134,7 @@ class SkExpandableBottomSheet extends HookWidget {
                     shrinkWrap: true,
                     slivers: [
                       _Header(title: title, expandedHeight: expandedHeight),
-                      SliverFillRemaining(child: child),
+                      SliverToBoxAdapter(child: child),
                     ],
                   );
                 },
@@ -176,41 +176,46 @@ class _Header extends StatelessWidget {
           return FlexibleSpaceBar(
             expandedTitleScale: 1,
             titlePadding: EdgeInsets.zero,
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 12),
-                SkSemantics(
-                  label: 'Collapsed Title Group',
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const SizedBox(width: 8),
-                      const _CloseButton(),
-                      if (title.isNotEmpty)
-                        Expanded(
-                          child: AnimatedOpacity(
-                            opacity: isCollapsed ? 1 : 0,
-                            duration: const Duration(milliseconds: 300),
-                            child: _CollapsedTitle(title: title),
+            title: OverflowBox(
+              alignment: Alignment.topLeft,
+              maxHeight: double.infinity,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 12),
+                  SkSemantics(
+                    label: 'Collapsed Title Group',
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const SizedBox(width: 8),
+                        const _CloseButton(),
+                        if (title.isNotEmpty)
+                          Expanded(
+                            child: AnimatedOpacity(
+                              opacity: isCollapsed ? 1 : 0,
+                              duration: const Duration(milliseconds: 300),
+                              child: _CollapsedTitle(title: title),
+                            ),
                           ),
-                        ),
-                      const SizedBox(width: 8),
-                    ],
-                  ),
-                ),
-                if (title.isNotEmpty)
-                  Visibility(
-                    visible: !isCollapsed,
-                    maintainState: true,
-                    maintainAnimation: true,
-                    child: AnimatedOpacity(
-                      opacity: !isCollapsed ? 1 : 0,
-                      duration: const Duration(milliseconds: 300),
-                      child: _ExpandedTitle(title: title),
+                        const SizedBox(width: 8),
+                      ],
                     ),
                   ),
-              ],
+                  if (title.isNotEmpty)
+                    Visibility(
+                      visible: !isCollapsed,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      child: AnimatedOpacity(
+                        opacity: !isCollapsed ? 1 : 0,
+                        duration: const Duration(milliseconds: 300),
+                        child: _ExpandedTitle(title: title),
+                      ),
+                    ),
+                ],
+              ),
             ),
           );
         },

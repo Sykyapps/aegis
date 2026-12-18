@@ -141,14 +141,21 @@ class SkSliverAppBar extends StatelessWidget {
       ),
     );
 
-    var bottomWidgetHeight =
-        MeasurementUtil.measureWidget(bottom ?? const SizedBox.shrink()).height;
+    var textStyle = DefaultTextStyle.of(context).style;
+    var mediaQuery = MediaQuery.of(context);
+    double measureHeight(Widget widget) => MeasurementUtil.measureWidget(
+          MediaQuery(
+            data: mediaQuery,
+            child: DefaultTextStyle(style: textStyle, child: widget),
+          ),
+        ).height;
+
+    var bottomWidgetHeight = measureHeight(bottom ?? const SizedBox.shrink());
 
     var hasCustomContent = expandedContent != null;
 
-    var flexibleSpaceHeight = hasCustomContent
-        ? 0.0
-        : MeasurementUtil.measureWidget(flexibleSpaceWidgets).height;
+    var flexibleSpaceHeight =
+        hasCustomContent ? 0.0 : measureHeight(flexibleSpaceWidgets);
 
     var effectiveExpandedHeight = expandedHeight ??
         (toolbarHeight + flexibleSpaceHeight + bottomWidgetHeight);
